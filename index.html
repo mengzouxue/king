@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧水肥一体化首部泵房配置系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f0f4f8; color: #333; }
+
+        .header {
+            background: linear-gradient(135deg, #0a3d62, #1e88e5);
+            color: white; padding: 16px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.25);
+        }
+        .header h1 { font-size: 22px; }
+        .header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+        .header-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            padding: 8px 16px; border: none; border-radius: 5px;
+            cursor: pointer; font-size: 13px; font-weight: bold; transition: all 0.3s;
+        }
+        .btn-primary { background: #27ae60; color: white; }
+        .btn-primary:hover { background: #219a52; }
+        .btn-secondary { background: #e67e22; color: white; }
+        .btn-secondary:hover { background: #d35400; }
+        .btn-outline { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); }
+        .btn-outline:hover { background: rgba(255,255,255,0.3); }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-info { background: #3498db; color: white; }
+
+        .main-container { display: flex; height: calc(100vh - 72px); }
+
+        .left-panel {
+            width: 370px; background: white; border-right: 1px solid #ddd;
+            overflow-y: auto; flex-shrink: 0;
+        }
+
+        .mode-tabs { display: flex; border-bottom: 2px solid #eee; }
+        .mode-tab {
+            flex: 1; padding: 14px 8px; text-align: center; cursor: pointer;
+            font-weight: bold; font-size: 13px; transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .mode-tab.active { color: #1e88e5; border-bottom-color: #1e88e5; background: #e3f2fd; }
+        .mode-tab:hover:not(.active) { background: #f5f5f5; }
+
+        .panel-section { border-bottom: 1px solid #eee; }
+        .panel-section-header {
+            padding: 12px 16px; background: #f8f9fa; font-weight: bold;
+            font-size: 14px; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center; color: #0a3d62;
+        }
+        .panel-section-header:hover { background: #e3f2fd; }
+        .panel-section-body { padding: 12px 16px; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: bold; color: #555; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 7px 10px; border: 1px solid #ddd;
+            border-radius: 4px; font-size: 12px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #1e88e5; outline: none; box-shadow: 0 0 0 2px rgba(30,136,229,0.15);
+        }
+        .form-row { display: flex; gap: 8px; }
+        .form-row .form-group { flex: 1; }
+
+        .component-list { display: flex; flex-direction: column; gap: 6px; }
+        .component-item {
+            display: flex; align-items: center; padding: 8px 10px;
+            background: #f8f9fa; border-radius: 6px; cursor: pointer;
+            border: 2px solid transparent; transition: all 0.2s;
+        }
+        .component-item:hover { border-color: #1e88e5; background: #e3f2fd; }
+        .component-item.selected { border-color: #27ae60; background: #e8f5e9; }
+        .comp-thumb {
+            width: 44px; height: 44px; border-radius: 6px; margin-right: 10px;
+            flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            background: #fff; border: 1px solid #e0e0e0; overflow: hidden;
+        }
+        .comp-thumb svg { width: 38px; height: 38px; }
+        .component-info h4 { font-size: 12px; margin-bottom: 2px; }
+        .component-info p { font-size: 10px; color: #888; }
+        .component-count {
+            margin-left: auto; display: flex; align-items: center; gap: 4px;
+        }
+        .component-count button {
+            width: 22px; height: 22px; border: 1px solid #ccc; background: white;
+            border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .component-count span { min-width: 18px; text-align: center; font-weight: bold; font-size: 13px; }
+
+        .right-panel { flex: 1; display: flex; flex-direction: column; }
+        .canvas-toolbar {
+            padding: 8px 16px; background: white; border-bottom: 1px solid #ddd;
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .tool-group { display: flex; gap: 4px; padding-right: 12px; border-right: 1px solid #eee; }
+        .tool-group:last-child { border-right: none; }
+        .tool-btn {
+            padding: 5px 10px; border: 1px solid #ddd; background: white;
+            border-radius: 4px; cursor: pointer; font-size: 11px; transition: all 0.2s;
+        }
+        .tool-btn:hover { background: #e3f2fd; border-color: #1e88e5; }
+        .tool-btn.active { background: #1e88e5; color: white; border-color: #1e88e5; }
+
+        .canvas-container { flex: 1; overflow: auto; padding: 16px; background: #e8ecf1; position: relative; }
+        .canvas {
+            width: 1800px; min-height: 1000px; background: white;
+            border-radius: 8px; box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: relative; overflow: hidden;
+        }
+        .canvas-grid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+            background-size: 20px 20px; pointer-events: none;
+        }
+
+        .flow-node { position: absolute; cursor: move; user-select: none; z-index: 10; }
+        .flow-node .node-body {
+            min-width: 110px; padding: 8px 10px 10px; border-radius: 10px;
+            text-align: center; font-size: 11px; font-weight: bold;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.13); border: 2px solid transparent;
+            position: relative; transition: box-shadow 0.2s; background: #fff;
+        }
+        .flow-node:hover .node-body { box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
+        .flow-node.selected .node-body { border-color: #e74c3c; }
+        .flow-node .node-img { width: 56px; height: 56px; margin: 0 auto 4px; }
+        .flow-node .node-img svg { width: 100%; height: 100%; }
+        .flow-node .node-label { font-size: 11px; color: #333; font-weight: bold; }
+        .flow-node .node-spec { font-size: 9px; color: #999; margin-top: 1px; }
+        .flow-node .delete-btn {
+            position: absolute; top: -8px; right: -8px; width: 20px; height: 20px;
+            background: #e74c3c; color: white; border: 2px solid #fff;
+            border-radius: 50%; cursor: pointer; font-size: 13px;
+            display: none; align-items: center; justify-content: center; z-index: 20;
+        }
+        .flow-node:hover .delete-btn { display: flex; }
+        .connector-point {
+            position: absolute; width: 12px; height: 12px; background: #1e88e5;
+            border: 2px solid white; border-radius: 50%; cursor: crosshair;
+            z-index: 15; opacity: 0; transition: opacity 0.2s;
+        }
+        .flow-node:hover .connector-point { opacity: 1; }
+        .connector-point.top { top: -6px; left: 50%; transform: translateX(-50%); }
+        .connector-point.bottom { bottom: -6px; left: 50%; transform: translateX(-50%); }
+        .connector-point.left { left: -6px; top: 50%; transform: translateY(-50%); }
+        .connector-point.right { right: -6px; top: 50%; transform: translateY(-50%); }
+
+        .node-water-source .node-body { background: linear-gradient(135deg,#e3f2fd,#bbdefb); border-color:#90caf9; }
+        .node-pump .node-body { background: linear-gradient(135deg,#ede7f6,#d1c4e9); border-color:#b39ddb; }
+        .node-filter .node-body { background: linear-gradient(135deg,#e0f2f1,#b2dfdb); border-color:#80cbc4; }
+        .node-fertilizer .node-body { background: linear-gradient(135deg,#fff8e1,#ffecb3); border-color:#ffd54f; }
+        .node-valve .node-body { background: linear-gradient(135deg,#fce4ec,#f8bbd0); border-color:#f48fb1; }
+        .node-sensor .node-body { background: linear-gradient(135deg,#fbe9e7,#ffccbc); border-color:#ff8a65; }
+        .node-controller .node-body { background: linear-gradient(135deg,#eceff1,#cfd8dc); border-color:#90a4ae; }
+        .node-meter .node-body { background: linear-gradient(135deg,#e0f7fa,#b2ebf2); border-color:#4dd0e1; }
+        .node-backflow .node-body { background: linear-gradient(135deg,#f3e5f5,#e1bee7); border-color:#ce93d8; }
+        .node-tank .node-body { background: linear-gradient(135deg,#e8f5e9,#c8e6c9); border-color:#81c784; }
+
+        .connections-svg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 5;
+        }
+        .connection-line { fill: none; }
+        .connection-line.water-line { stroke: #1e88e5; stroke-width: 3; }
+        .connection-line.fertilizer-line { stroke: #f9a825; stroke-width: 3; stroke-dasharray: 10,5; }
+        .connection-line.signal-line { stroke: #e53935; stroke-width: 2; stroke-dasharray: 5,4; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.45); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: white; border-radius: 12px; width: 700px;
+            max-height: 82vh; overflow-y: auto; box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            padding: 18px 24px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h2 { font-size: 17px; color: #0a3d62; }
+        .modal-close {
+            width: 28px; height: 28px; border: none; background: #f0f0f0;
+            border-radius: 50%; cursor: pointer; font-size: 16px;
+        }
+        .modal-body { padding: 22px; }
+        .modal-footer {
+            padding: 14px 22px; border-top: 1px solid #eee;
+            display: flex; justify-content: flex-end; gap: 8px;
+        }
+
+        .survey-card {
+            background: #f8f9fa; border-radius: 8px; padding: 16px;
+            margin-bottom: 12px; border-left: 4px solid #1e88e5;
+        }
+        .survey-card h3 { font-size: 13px; color: #0a3d62; margin-bottom: 10px; }
+
+        .template-card {
+            padding: 14px; border: 2px solid #eee; border-radius: 8px;
+            cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+        }
+        .template-card:hover { border-color: #1e88e5; background: #e3f2fd; }
+        .template-card h4 { font-size: 14px; color: #0a3d62; margin-bottom: 5px; }
+        .template-card p { font-size: 11px; color: #888; }
+        .template-card .tag {
+            display: inline-block; padding: 2px 8px; background: #e3f2fd;
+            color: #1565c0; border-radius: 10px; font-size: 10px;
+            margin-right: 4px; margin-top: 6px;
+        }
+
+        .context-menu {
+            position: fixed; background: white; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 1000;
+            display: none; min-width: 150px; overflow: hidden;
+        }
+        .context-menu-item {
+            padding: 10px 14px; cursor: pointer; font-size: 12px;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .context-menu-item:hover { background: #e3f2fd; }
+        .context-menu-divider { height: 1px; background: #eee; }
+
+        .legend {
+            position: absolute; bottom: 20px; right: 20px;
+            background: rgba(255,255,255,0.96); border-radius: 8px;
+            padding: 14px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 11px; z-index: 20; display: none;
+        }
+        .legend h4 { margin-bottom: 8px; color: #0a3d62; font-size: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .legend-line { width: 30px; height: 3px; border-radius: 2px; }
+
+        .title-block {
+            position: absolute; bottom: 20px; left: 20px;
+            background: rgba(255,255,255,0.97); border: 2px solid #0a3d62;
+            border-radius: 6px; padding: 14px 18px; font-size: 11px;
+            z-index: 20; min-width: 240px;
+        }
+        .title-block h3 {
+            font-size: 15px; color: #0a3d62; margin-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0; padding-bottom: 6px;
+        }
+        .title-block .info-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+
+        @media print {
+            .left-panel, .canvas-toolbar, .header-right, .status-bar { display: none !important; }
+            .main-container { height: auto; }
+            .canvas-container { padding: 0; overflow: visible; }
+            .canvas { box-shadow: none; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>💧 智慧水肥一体化首部泵房配置系统</h1>
+        <div class="subtitle">首部泵房逻辑图在线配置工具 v3.0 · 真实设备图示版</div>
+    </div>
+    <div class="header-right">
+        <button class="btn btn-outline" onclick="showTemplates()">📋 方案模板</button>
+        <button class="btn btn-outline" onclick="window.print()">📄 导出PDF</button>
+        <button class="btn btn-outline" onclick="saveProject()">💾 保存方案</button>
+        <button class="btn btn-outline" onclick="loadProject()">📂 加载方案</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="left-panel">
+        <div class="mode-tabs">
+            <div class="mode-tab active" onclick="switchMode('list')" id="tab-list">📋 清单配置</div>
+            <div class="mode-tab" onclick="switchMode('survey')" id="tab-survey">🔍 现场勘测</div>
+        </div>
+
+        <div id="mode-list">
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">📌 项目信息 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="form-group"><label>项目名称</label>
+                        <input type="text" id="projectName" value="示范园区智慧水肥系统">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>设计人</label><input type="text" id="designer"></div>
+                        <div class="form-group"><label>日期</label><input type="date" id="designDate"></div>
+                    </div>
+                    <div class="form-group"><label>灌溉面积(亩)</label><input type="number" id="area" value="500"></div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">💧 水源设备 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-water"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">⚙️ 泵组设备 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-pump"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">🔬 过滤设备 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-filter"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">🧪 施肥设备 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-fert"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">🔧 阀门管件 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-valve"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">📊 仪表传感 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-sensor"></div>
+                </div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-section-header" onclick="toggleSection(this)">🖥️ 控制设备 <span>▼</span></div>
+                <div class="panel-section-body">
+                    <div class="component-list" id="comp-ctrl"></div>
+                </div>
+            </div>
+
+            <div style="padding:14px 16px;">
+                <button class="btn btn-primary" style="width:100%;margin-bottom:6px;" onclick="generateDiagram()">🔄 生成逻辑图</button>
+                <button class="btn btn-info" style="width:100%;" onclick="autoConnect()">🔗 自动连线</button>
+            </div>
+        </div>
+
+        <div id="mode-survey" style="display:none;">
+            <div class="panel-section-body">
+                <div class="survey-card">
+                    <h3>📍 水源条件</h3>
+                    <div class="form-group"><label>水源类型</label>
+                        <select id="survey-water-source">
+                            <option value="">请选择</option>
+                            <option value="well">地下水井</option>
+                            <option value="river">河流/渠道</option>
+                            <option value="reservoir">水库/塘坝</option>
+                            <option value="municipal">市政自来水</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>水质</label>
+                        <select id="survey-water-quality">
+                            <option value="clean">清洁(井水/自来水)</option>
+                            <option value="moderate">一般(少量泥沙)</option>
+                            <option value="dirty">较差(有机物/藻类)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="survey-card">
+                    <h3>🌾 种植信息</h3>
+                    <div class="form-group"><label>作物类型</label>
+                        <select id="survey-crop">
+                            <option value="vegetable">蔬菜</option><option value="fruit-tree">果树</option>
+                            <option value="grain">粮食</option><option value="greenhouse">温室大棚</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>面积(亩)</label><input type="number" id="survey-area" value="500"></div>
+                    <div class="form-group"><label>灌溉方式</label>
+                        <select id="survey-irrigation">
+                            <option value="drip">滴灌</option><option value="spray">微喷</option>
+                            <option value="sprinkler">喷灌</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="survey-card">
+                    <h3>⚡ 现场条件</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>高差(m)</label><input type="number" id="survey-elevation" value="10"></div>
+                        <div class="form-group"><label>距离(m)</label><input type="number" id="survey-distance" value="500"></div>
+                    </div>
+                    <div class="form-group"><label>供电</label>
+                        <select id="survey-power"><option value="three-phase">三相380V</option><option value="single-phase">单相220V</option></select>
+                    </div>
+                    <div class="form-group"><label>网络</label>
+                        <select id="survey-network"><option value="4g">4G</option><option value="wifi">WiFi</option><option value="none">无网络</option></select>
+                    </div>
+                </div>
+                <div class="survey-card">
+                    <h3>💰 预算与需求</h3>
+                    <div class="form-group"><label>预算等级</label>
+                        <select id="survey-budget"><option value="basic">基础版</option><option value="standard" selected>标准版</option><option value="premium">高配版</option></select>
+                    </div>
+                    <div class="form-group"><label>施肥需求</label>
+                        <select id="survey-fert-need"><option value="simple">简单(1-2种)</option><option value="standard">标准(3-4种)</option><option value="precision">精准(EC/PH)</option></select>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width:100%;" onclick="generateFromSurvey()">🤖 智能生成方案</button>
+                <div id="survey-result" style="margin-top:12px;display:none;">
+                    <div class="survey-card" style="border-left-color:#27ae60;">
+                        <h3>✅ 推荐配置清单</h3>
+                        <div id="survey-recommendation" style="font-size:11px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="canvas-toolbar">
+            <div class="tool-group">
+                <button class="tool-btn" onclick="zoomIn()">🔍+ 放大</button>
+                <button class="tool-btn" onclick="zoomOut()">🔍- 缩小</button>
+                <button class="tool-btn" onclick="resetZoom()">↺ 重置</button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" id="btn-connect" onclick="toggleConnectMode()">🔗 连线模式</button>
+                <button class="tool-btn" onclick="changeLineType('water')" id="lt-water" style="color:#1e88e5;font-weight:bold;">━ 水路</button>
+                <button class="tool-btn" onclick="changeLineType('fertilizer')" id="lt-fert" style="color:#f9a825;">┅ 肥路</button>
+                <button class="tool-btn" onclick="changeLineType('signal')" id="lt-signal" style="color:#e53935;">┈ 信号</button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" onclick="autoLayout()">⊞ 自动排列</button>
+                <button class="tool-btn btn-danger" style="color:#e74c3c;" onclick="clearCanvas()">🗑️ 清空</button>
+            </div>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+            <div class="canvas" id="canvas" oncontextmenu="showContextMenu(event);return false;">
+                <div class="canvas-grid"></div>
+                <svg class="connections-svg" id="connectionsSvg">
+                    <defs>
+                        <marker id="arr-w" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e88e5"/></marker>
+                        <marker id="arr-f" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#f9a825"/></marker>
+                        <marker id="arr-s" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#e53935"/></marker>
+                    </defs>
+                </svg>
+                <div class="legend" id="legend">
+                    <h4>图例说明</h4>
+                    <div class="legend-item"><div class="legend-line" style="background:#1e88e5;"></div><span>水路管线</span></div>
+                    <div class="legend-item"><div class="legend-line" style="background:#f9a825;border-top:2px dashed #f9a825;height:0;"></div><span>肥路管线</span></div>
+                    <div class="legend-item"><div class="legend-line" style="background:#e53935;border-top:1px dashed #e53935;height:0;"></div><span>信号线路</span></div>
+                    <div class="legend-item"><div style="width:10px;height:10px;background:#1e88e5;clip-path:polygon(0 0,100% 50%,0 100%);"></div><span>流向箭头</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" onclick="editNode()">✏️ 编辑属性</div>
+    <div class="context-menu-item" onclick="duplicateNode()">📋 复制节点</div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" onclick="deleteSelectedNode()">🗑️ 删除节点</div>
+</div>
+
+<div class="modal-overlay" id="templateModal">
+    <div class="modal">
+        <div class="modal-header"><h2>📋 选择方案模板</h2><button class="modal-close" onclick="closeModal('templateModal')">×</button></div>
+        <div class="modal-body">
+            <div class="template-card" onclick="loadTemplate('small')"><h4>🌱 小型系统 (50-200亩)</h4><p>小型农场基础配置</p><span class="tag">水源</span><span class="tag">水泵</span><span class="tag">叠片过滤</span><span class="tag">文丘里</span></div>
+            <div class="template-card" onclick="loadTemplate('medium')"><h4>🌿 中型系统 (200-1000亩)</h4><p>标准智能水肥一体化</p><span class="tag">变频泵组</span><span class="tag">砂石+叠片</span><span class="tag">智能施肥机</span><span class="tag">物联网</span></div>
+            <div class="template-card" onclick="loadTemplate('large')"><h4>🌳 大型系统 (1000亩+)</h4><p>全自动智能水肥管控</p><span class="tag">双泵变频</span><span class="tag">自动反冲洗</span><span class="tag">精准施肥</span><span class="tag">云平台</span></div>
+            <div class="template-card" onclick="loadTemplate('greenhouse')"><h4>🏠 温室大棚系统</h4><p>温室精准灌溉施肥</p><span class="tag">增压泵</span><span class="tag">EC/PH</span><span class="tag">多区控制</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal" style="width:480px;">
+        <div class="modal-header"><h2>✏️ 编辑设备属性</h2><button class="modal-close" onclick="closeModal('editModal')">×</button></div>
+        <div class="modal-body" id="editModalBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="saveNodeEdit()">保存</button>
+            <button class="btn" style="background:#eee;" onclick="closeModal('editModal')">取消</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const deviceSVG = {};
+let nodes = [], connections = [], nodeIdCounter = 0;
+let selectedNode = null, connectMode = false, connectFrom = null;
+let currentLineType = 'water', isDragging = false, dragNode = null;
+let dragOffset = {x:0,y:0}, canvasScale = 1;
+
+const nodeTypes = {
+  'water-source': { well:{name:'水源井/水池',class:'node-water-source',desc:'地下水井、蓄水池、取水口'}, tank:{name:'蓄水罐/水塔',class:'node-tank',desc:'高位水塔、蓄水罐'}},
+  pump: { main:{name:'主水泵',class:'node-pump',desc:'离心泵/潜水泵/管道泵'}, booster:{name:'增压泵/变频泵',class:'node-pump',desc:'变频增压供水'}, 'fertilizer-pump':{name:'注肥泵/计量泵',class:'node-pump',desc:'隔膜泵/柱塞泵'}},
+  filter: { sand:{name:'砂石过滤器',class:'node-filter',desc:'适合有机质多水源'}, disc:{name:'叠片过滤器',class:'node-filter',desc:'适合二级精密过滤'}, screen:{name:'网式过滤器',class:'node-filter',desc:'适合井水/清洁水'}, auto:{name:'自动反冲洗过滤器',class:'node-filter',desc:'全自动反冲洗'}},
+  fertilizer: { tank:{name:'肥料桶',class:'node-fertilizer',desc:'PE肥料溶液桶'}, mixer:{name:'智能施肥机',class:'node-fertilizer',desc:'多通道智能配肥'}, venturi:{name:'文丘里施肥器',class:'node-fertilizer',desc:'利用压差吸肥'}},
+  valve: { butterfly:{name:'蝶阀/闸阀',class:'node-valve',desc:'主管路开关'}, electric:{name:'电磁阀/电动阀',class:'node-valve',desc:'远程控制'}, check:{name:'止回阀',class:'node-backflow',desc:'防止水流倒流'}, 'pressure-relief':{name:'泄压阀/安全阀',class:'node-valve',desc:'超压保护'}},
+  sensor: { pressure:{name:'压力传感器',class:'node-sensor',desc:'管路压力监测'}, 'ec-ph':{name:'EC/PH传感器',class:'node-sensor',desc:'浓度/酸碱度'}, 'water-level':{name:'液位传感器',class:'node-sensor',desc:'水位监测'}},
+  meter: { flow:{name:'流量计',class:'node-meter',desc:'水流量计量'}},
+  controller: { plc:{name:'PLC控制柜',class:'node-controller',desc:'系统主控制器'}, touch:{name:'触摸屏/HMI',class:'node-controller',desc:'人机交互界面'}, gateway:{name:'物联网网关',class:'node-controller',desc:'数据上云通讯'}, vfd:{name:'变频器',class:'node-controller',desc:'水泵变频调速'}}
+};
+
+function getThumbSVG(){return '<svg viewBox="0 0 80 80"><rect x="10" y="10" width="60" height="60" rx="8" fill="#f5f5f5" stroke="#90a4ae"/><circle cx="40" cy="40" r="14" fill="#bbdefb"/></svg>';}
+
+function buildComponentList() {
+  const groups={ 'comp-water':'water-source','comp-pump':'pump','comp-filter':'filter','comp-fert':'fertilizer','comp-valve':'valve','comp-sensor':'sensor','comp-ctrl':'controller'};
+  for (const [containerId,type] of Object.entries(groups)) {
+    const container=document.getElementById(containerId); if(!container) continue;
+    let types={ [type]: nodeTypes[type] }; if(containerId==='comp-sensor') types['meter']=nodeTypes['meter'];
+    for (const [t, subtypes] of Object.entries(types)) for (const [sub,info] of Object.entries(subtypes)) {
+      const div=document.createElement('div'); div.className='component-item'; div.dataset.type=t; div.dataset.subtype=sub;
+      div.innerHTML=`<div class="comp-thumb">${getThumbSVG()}</div><div class="component-info"><h4>${info.name}</h4><p>${info.desc}</p></div><div class="component-count"><button onclick="event.stopPropagation();changeCount(this,-1)">-</button><span>0</span><button onclick="event.stopPropagation();changeCount(this,1)">+</button></div>`;
+      container.appendChild(div);
+    }
+  }
+}
+
+function switchMode(m){document.getElementById('tab-list').classList.toggle('active',m==='list');document.getElementById('tab-survey').classList.toggle('active',m==='survey');document.getElementById('mode-list').style.display=m==='list'?'block':'none';document.getElementById('mode-survey').style.display=m==='survey'?'block':'none';}
+function toggleSection(h){const b=h.nextElementSibling,a=h.querySelector('span');if(b.style.display==='none'){b.style.display='block';a.textContent='▼';}else{b.style.display='none';a.textContent='▶';}}
+function changeCount(btn,d){const s=btn.parentElement.querySelector('span');s.textContent=Math.max(0,parseInt(s.textContent||'0')+d);btn.closest('.component-item').classList.toggle('selected',parseInt(s.textContent)>0);}
+
+function createNode(type,subtype,x,y,spec=''){const info=(nodeTypes[type]||{})[subtype]; if(!info)return null; const id='node-'+(++nodeIdCounter);const node={id,type,subtype,x,y,name:info.name,className:info.class,spec};nodes.push(node);renderNode(node);return node;}
+function renderNode(node){const el=document.createElement('div');el.className=`flow-node ${node.className}`;el.id=node.id;el.style.left=node.x+'px';el.style.top=node.y+'px';el.innerHTML=`<div class="node-body"><button class="delete-btn" onclick="event.stopPropagation();deleteNode('${node.id}')">×</button><div class="connector-point top" data-dir="top"></div><div class="connector-point bottom" data-dir="bottom"></div><div class="connector-point left" data-dir="left"></div><div class="connector-point right" data-dir="right"></div><div class="node-img">${getThumbSVG()}</div><div class="node-label">${node.name}</div>${node.spec?`<div class="node-spec">${node.spec}</div>`:''}</div>`;
+el.addEventListener('mousedown',e=>{if(e.target.classList.contains('connector-point')||e.target.classList.contains('delete-btn'))return;if(connectMode){handleConnectClick(node);return;}isDragging=true;dragNode=node;const r=el.getBoundingClientRect();dragOffset={x:e.clientX-r.left,y:e.clientY-r.top};selectNode(node);e.preventDefault();});
+el.querySelectorAll('.connector-point').forEach(cp=>cp.addEventListener('mousedown',e=>{e.stopPropagation();connectMode=true;document.getElementById('btn-connect').classList.add('active');connectFrom={node,dir:cp.dataset.dir};}));
+document.getElementById('canvas').appendChild(el);}
+
+document.addEventListener('mousemove',e=>{if(!isDragging||!dragNode)return;const cr=document.getElementById('canvas').getBoundingClientRect();dragNode.x=Math.max(0,Math.round(((e.clientX-cr.left)/canvasScale-dragOffset.x)/20)*20);dragNode.y=Math.max(0,Math.round(((e.clientY-cr.top)/canvasScale-dragOffset.y)/20)*20);const el=document.getElementById(dragNode.id);el.style.left=dragNode.x+'px';el.style.top=dragNode.y+'px';renderConnections();});
+document.addEventListener('mouseup',()=>{isDragging=false;dragNode=null;});
+document.getElementById('canvas').addEventListener('mouseup',e=>{if(connectMode&&connectFrom){const t=e.target.closest('.flow-node');if(t&&t.id!==connectFrom.node.id){connections.push({from:connectFrom.node.id,fromDir:connectFrom.dir,to:t.id,toDir:'left',type:currentLineType});renderConnections();}connectMode=false;connectFrom=null;document.getElementById('btn-connect').classList.remove('active');}});
+function selectNode(node){if(selectedNode){const p=document.getElementById(selectedNode.id);if(p)p.classList.remove('selected');}selectedNode=node;const el=document.getElementById(node.id);if(el)el.classList.add('selected');}
+function deleteNode(id){const el=document.getElementById(id);if(el)el.remove();nodes=nodes.filter(n=>n.id!==id);connections=connections.filter(c=>c.from!==id&&c.to!==id);if(selectedNode&&selectedNode.id===id)selectedNode=null;renderConnections();}
+function deleteSelectedNode(){if(selectedNode)deleteNode(selectedNode.id);hideContextMenu();}
+
+function gcp(node,dir){const el=document.getElementById(node.id);const b=el?el.querySelector('.node-body'):null;const w=b?b.offsetWidth:110,h=b?b.offsetHeight:90; if(dir==='top')return{x:node.x+w/2,y:node.y}; if(dir==='bottom')return{x:node.x+w/2,y:node.y+h}; if(dir==='left')return{x:node.x,y:node.y+h/2}; return{x:node.x+w,y:node.y+h/2};}
+function renderConnections(){const svg=document.getElementById('connectionsSvg');const defs=svg.querySelector('defs');svg.innerHTML='';svg.appendChild(defs);connections.forEach(conn=>{const fn=nodes.find(n=>n.id===conn.from),tn=nodes.find(n=>n.id===conn.to);if(!fn||!tn)return;const fp=gcp(fn,conn.fromDir),tp=gcp(tn,conn.toDir);const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${fp.x} ${fp.y} C${fp.x+80} ${fp.y},${tp.x-80} ${tp.y},${tp.x} ${tp.y}`);let cls='connection-line water-line',mk='url(#arr-w)';if(conn.type==='fertilizer'){cls='connection-line fertilizer-line';mk='url(#arr-f)';}if(conn.type==='signal'){cls='connection-line signal-line';mk='url(#arr-s)';}p.setAttribute('class',cls);p.setAttribute('marker-end',mk);svg.appendChild(p);});}
+function toggleConnectMode(){connectMode=!connectMode;document.getElementById('btn-connect').classList.toggle('active',connectMode);} 
+function changeLineType(t){currentLineType=t;}
+function handleConnectClick(node){if(!connectFrom)connectFrom={node,dir:'right'};else{if(connectFrom.node.id!==node.id)connections.push({from:connectFrom.node.id,fromDir:'right',to:node.id,toDir:'left',type:currentLineType});connectFrom=null;renderConnections();}}
+
+function autoConnect(){connections=[];const sorted=[...nodes].sort((a,b)=>a.x-b.x);for(let i=0;i<sorted.length-1;i++)connections.push({from:sorted[i].id,fromDir:'right',to:sorted[i+1].id,toDir:'left',type:'water'});renderConnections();}
+function clearCanvas(){nodes=[];connections=[];selectedNode=null;document.querySelectorAll('.flow-node').forEach(e=>e.remove());const tb=document.getElementById('titleBlock');if(tb)tb.remove();document.getElementById('legend').style.display='none';renderConnections();}
+function generateDiagram(){clearCanvas();const items=[];document.querySelectorAll('.component-item').forEach(el=>{const c=parseInt(el.querySelector('.component-count span').textContent);if(c>0)items.push({type:el.dataset.type,subtype:el.dataset.subtype,count:c});});if(!items.length){alert('请先在左侧选择设备数量，或使用方案模板！');return;}let x=60;items.forEach(item=>{for(let i=0;i<item.count;i++){createNode(item.type,item.subtype,x,380+i*110);x+=170;}});document.getElementById('legend').style.display='block';addTitleBlock();setTimeout(autoConnect,200);} 
+function generateFromConfig(config){clearCanvas();let x=60;['waterSources','pumps','filters','meters'].forEach(k=>{(config[k]||[]).forEach((it,i)=>{createNode(k==='waterSources'?'water-source':k==='meters'?'meter':k.slice(0,-1),it.subtype,x,380+i*100,it.spec||'');x+=170;});});(config.fertilizers||[]).forEach((it,i)=>createNode('fertilizer',it.subtype,360+i*160,80,it.spec||''));(config.sensors||[]).forEach((it,i)=>createNode('sensor',it.subtype,240+i*160,560,it.spec||''));(config.controllers||[]).forEach((it,i)=>createNode('controller',it.subtype,980+i*160,80,it.spec||''));(config.valves||[]).forEach((it,i)=>createNode('valve',it.subtype,700+i*120,380,it.spec||''));document.getElementById('legend').style.display='block';addTitleBlock();setTimeout(autoConnect,200);} 
+function generateFromSurvey(){const ws=document.getElementById('survey-water-source').value;if(!ws){alert('请选择水源类型！');return;}const area=parseInt(document.getElementById('survey-area').value)||500;const budget=document.getElementById('survey-budget').value;const config={waterSources:[{subtype:'well',spec:ws}],pumps:[{subtype:'main',spec:`面积${area}亩`}],filters:[{subtype:'disc',spec:'120目'}],fertilizers:[{subtype:budget==='premium'?'mixer':'venturi',spec:'推荐方案'}],valves:[{subtype:'butterfly',spec:'总阀'},{subtype:'check',spec:'止回阀'}],sensors:[{subtype:'pressure',spec:'泵前'}],meters:[{subtype:'flow',spec:'DN80'}],controllers:[{subtype:'plc',spec:'控制柜'}]};document.getElementById('survey-recommendation').innerHTML=`<p>推荐配置：主泵、过滤器、施肥单元、控制柜（面积 ${area} 亩）</p>`;document.getElementById('survey-result').style.display='block';document.getElementById('area').value=area;generateFromConfig(config);} 
+
+const templates={small:{waterSources:[{subtype:'well',spec:'水源井'}],pumps:[{subtype:'main',spec:'Q=20m³/h'}],filters:[{subtype:'disc',spec:'120目'}],fertilizers:[{subtype:'venturi',spec:'文丘里'}],valves:[{subtype:'butterfly',spec:'DN80'}],sensors:[{subtype:'pressure',spec:'压力'}],meters:[{subtype:'flow',spec:'DN80'}],controllers:[{subtype:'plc',spec:'控制箱'}]},medium:{waterSources:[{subtype:'well',spec:'深井'},{subtype:'tank',spec:'蓄水池'}],pumps:[{subtype:'main',spec:'Q=80m³/h'}],filters:[{subtype:'sand',spec:'砂滤'}],fertilizers:[{subtype:'mixer',spec:'3通道'}],valves:[{subtype:'butterfly',spec:'DN100'}],sensors:[{subtype:'pressure',spec:'泵后'}],meters:[{subtype:'flow',spec:'DN100'}],controllers:[{subtype:'plc',spec:'PLC'},{subtype:'gateway',spec:'4G'}]},large:{waterSources:[{subtype:'well',spec:'双井'}],pumps:[{subtype:'main',spec:'Q=150m³/h'}],filters:[{subtype:'auto',spec:'反冲洗'}],fertilizers:[{subtype:'mixer',spec:'4通道'}],valves:[{subtype:'butterfly',spec:'DN150'}],sensors:[{subtype:'ec-ph',spec:'在线检测'}],meters:[{subtype:'flow',spec:'DN150'}],controllers:[{subtype:'plc',spec:'PLC'},{subtype:'touch',spec:'HMI'}]},greenhouse:{waterSources:[{subtype:'tank',spec:'蓄水池'}],pumps:[{subtype:'booster',spec:'增压'}],filters:[{subtype:'screen',spec:'150目'}],fertilizers:[{subtype:'mixer',spec:'温室配肥'}],valves:[{subtype:'electric',spec:'多区阀'}],sensors:[{subtype:'ec-ph',spec:'EC/PH'}],meters:[{subtype:'flow',spec:'DN50'}],controllers:[{subtype:'plc',spec:'PLC'}]}};
+function showTemplates(){document.getElementById('templateModal').classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function loadTemplate(t){closeModal('templateModal');if(templates[t])generateFromConfig(templates[t]);}
+
+function addTitleBlock(){const old=document.getElementById('titleBlock');if(old)old.remove();const b=document.createElement('div');b.className='title-block';b.id='titleBlock';b.innerHTML=`<h3>${document.getElementById('projectName').value||'水肥一体化系统'}</h3><div class="info-row"><span>首部泵房逻辑图</span></div><div class="info-row"><span>面积：</span><span>${document.getElementById('area').value||''} 亩</span></div><div class="info-row"><span>设计：</span><span>${document.getElementById('designer').value||''}</span></div><div class="info-row"><span>日期：</span><span>${new Date().toLocaleDateString()}</span></div><div class="info-row"><span>设备：</span><span>${nodes.length} 台/套</span></div>`;document.getElementById('canvas').appendChild(b);} 
+function zoomIn(){canvasScale=Math.min(canvasScale+0.1,2);document.getElementById('canvas').style.transform=`scale(${canvasScale})`;document.getElementById('canvas').style.transformOrigin='top left';}
+function zoomOut(){canvasScale=Math.max(canvasScale-0.1,0.3);document.getElementById('canvas').style.transform=`scale(${canvasScale})`;document.getElementById('canvas').style.transformOrigin='top left';}
+function resetZoom(){canvasScale=1;document.getElementById('canvas').style.transform='scale(1)';}
+function autoLayout(){let x=60;nodes.sort((a,b)=>a.x-b.x).forEach(n=>{n.x=x;x+=170;const e=document.getElementById(n.id);if(e)e.style.left=n.x+'px';});renderConnections();}
+
+function showContextMenu(e){const t=e.target.closest('.flow-node');if(t){const n=nodes.find(nd=>nd.id===t.id);if(n)selectNode(n);}const m=document.getElementById('contextMenu');m.style.display='block';m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';}
+function hideContextMenu(){document.getElementById('contextMenu').style.display='none';}
+document.addEventListener('click',hideContextMenu);
+function editNode(){hideContextMenu();if(!selectedNode)return;document.getElementById('editModalBody').innerHTML=`<div class="form-group"><label>设备名称</label><input type="text" id="edit-name" value="${selectedNode.name}"></div><div class="form-group"><label>规格参数</label><input type="text" id="edit-spec" value="${selectedNode.spec||''}"></div><div class="form-group"><label>备注</label><textarea id="edit-note" rows="3">${selectedNode.note||''}</textarea></div>`;document.getElementById('editModal').classList.add('show');}
+function saveNodeEdit(){if(!selectedNode)return;selectedNode.name=document.getElementById('edit-name').value;selectedNode.spec=document.getElementById('edit-spec').value;selectedNode.note=document.getElementById('edit-note').value;const el=document.getElementById(selectedNode.id);el.querySelector('.node-label').textContent=selectedNode.name;let sp=el.querySelector('.node-spec');if(selectedNode.spec){if(!sp){sp=document.createElement('div');sp.className='node-spec';el.querySelector('.node-body').appendChild(sp);}sp.textContent=selectedNode.spec;}else if(sp)sp.remove();closeModal('editModal');renderConnections();}
+function duplicateNode(){hideContextMenu();if(selectedNode)createNode(selectedNode.type,selectedNode.subtype,selectedNode.x+40,selectedNode.y+40,selectedNode.spec);}
+
+function saveProject(){const p={name:document.getElementById('projectName').value,designer:document.getElementById('designer').value,area:document.getElementById('area').value,nodes,connections,ts:new Date().toISOString()};const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`水肥方案_${p.name}.json`;a.click();}
+function loadProject(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);clearCanvas();document.getElementById('projectName').value=p.name||'';document.getElementById('designer').value=p.designer||'';document.getElementById('area').value=p.area||'';nodeIdCounter=0;(p.nodes||[]).forEach(n=>{const num=parseInt(n.id.replace('node-',''));if(num>nodeIdCounter)nodeIdCounter=num;nodes.push(n);renderNode(n);});connections=p.connections||[];setTimeout(()=>{renderConnections();document.getElementById('legend').style.display='block';addTitleBlock();},200);}catch{alert('文件格式错误');}};r.readAsText(e.target.files[0]);};inp.click();}
+
+document.getElementById('designDate').valueAsDate=new Date();
+document.getElementById('canvas').addEventListener('click',function(e){if(e.target===this||e.target.classList.contains('canvas-grid')){if(selectedNode){const el=document.getElementById(selectedNode.id);if(el)el.classList.remove('selected');selectedNode=null;}}});
+buildComponentList();
+</script>
+
+</body>
+</html>
